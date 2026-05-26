@@ -14,9 +14,25 @@ import { Skeleton } from '../../components/Skeleton';
 import { EmptyState } from '../../components/EmptyState';
 import { Toast } from '../../components/Toast';
 import { FloatingPet } from '../../components/FloatingPet';
+import { HeroCard } from '../../components/home/HeroCard';
+import { PlanProgressCard } from '../../components/home/PlanProgressCard';
+import { InsightsList } from '../../components/home/InsightsList';
+import { QuickActions } from '../../components/home/QuickActions';
+import { RecommendedQuizCard } from '../../components/home/RecommendedQuizCard';
 // Componente de Mascota Evolutiva
-function PetMascot({ streak }: { streak: number }) {
+function PetMascot({
+  streak,
+  level,
+  xp,
+}: {
+  streak: number;
+  level: number;
+  xp: number;
+}) {
   const scaleAnim = React.useRef(new Animated.Value(1)).current;
+  const glowAnim = React.useRef(new Animated.Value(1)).current;
+  const prevLevel = React.useRef(level);
+  const prevStreak = React.useRef(streak);
 
   React.useEffect(() => {
     Animated.loop(
@@ -37,35 +53,88 @@ function PetMascot({ streak }: { streak: number }) {
     ).start();
   }, []);
 
-  // Determinar aspecto según racha
+  React.useEffect(() => {
+    const levelChanged = prevLevel.current !== level;
+    const streakChanged = prevStreak.current !== streak;
+
+    if (levelChanged || streakChanged) {
+      Animated.sequence([
+        Animated.parallel([
+          Animated.spring(scaleAnim, {
+            toValue: 1.3,
+            useNativeDriver: true,
+            friction: 3,
+          }),
+          Animated.timing(glowAnim, {
+            toValue: 0.2,
+            duration: 150,
+            useNativeDriver: true,
+          }),
+        ]),
+
+        Animated.spring(scaleAnim, {
+          toValue: 1,
+          useNativeDriver: true,
+        }),
+
+        Animated.timing(glowAnim, {
+          toValue: 1,
+          duration: 300,
+          useNativeDriver: true,
+        }),
+      ]).start();
+
+      prevLevel.current = level;
+      prevStreak.current = streak;
+    }
+  }, [level, streak, scaleAnim, glowAnim]);
+
+  // Determinar aspecto según nivel y racha
   let mascotEmoji = '🥚';
   let mascotName = 'Huevo Dormilón';
   let mascotDesc = '¡Completa tu primer día para que nazca!';
 
-  if (streak >= 16) {
+  // 🧠 NIVEL TIENE PRIORIDAD (evolución real)
+  if (level >= 10) {
+    mascotEmoji = '🧙‍♂️';
+    mascotName = 'Maestro ICFES';
+    mascotDesc = 'Has dominado el sistema de aprendizaje.';
+  } else if (level >= 7) {
     mascotEmoji = '🦸‍♂️';
-    mascotName = 'Cerebro Legendario';
-    mascotDesc = '¡Nivel máximo alcanzado! Eres una eminencia.';
-  } else if (streak >= 8) {
+    mascotName = 'Genio Avanzado';
+    mascotDesc = 'Tu conocimiento está en nivel experto.';
+  } else if (level >= 4) {
     mascotEmoji = '🧠';
-    mascotName = 'Cerebro Atleta';
-    mascotDesc = 'Tu mente está en su mejor forma.';
-  } else if (streak >= 4) {
+    mascotName = 'Estudiante Fuerte';
+    mascotDesc = 'Tienes un rendimiento sólido.';
+  } else if (level >= 2) {
     mascotEmoji = '🐥';
-    mascotName = 'Polluelo Sabio';
-    mascotDesc = 'Está aprendiendo rápido, ¡sigue así!';
-  } else if (streak >= 1) {
-    mascotEmoji = '🐣';
-    mascotName = 'Recién Nacido';
-    mascotDesc = '¡Bienvenido al mundo del conocimiento!';
+    mascotName = 'Aprendiz Activo';
+    mascotDesc = 'Estás progresando rápido.';
+  }
+
+  // 🔥 STREAK MODIFICA ESTADO (overlay de energía)
+  if (streak >= 7) {
+    mascotDesc += ' 🔥 Racha legendaria activa';
+  } else if (streak >= 3) {
+    mascotDesc += ' ⚡ Buen ritmo de estudio';
+  } else if (streak === 0) {
+    mascotDesc = '⚠️ Retoma tu ritmo de estudio';
   }
 
   return (
     <View style={styles.mascotContainer}>
-      <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-        <Text style={styles.mascotEmoji}>
-          {mascotEmoji}
-        </Text>
+      <Animated.View
+        style={{
+          transform: [{ scale: scaleAnim }],
+          opacity: glowAnim,
+        }}
+      >
+        <View style={{ alignItems: 'center' }}>
+          <Text style={styles.mascotEmoji}>
+            {streak >= 7 ? '✨' + mascotEmoji : mascotEmoji}
+          </Text>
+        </View>
       </Animated.View>
       <Text style={styles.mascotName}>{mascotName}</Text>
       <Text style={styles.mascotDesc}>{mascotDesc}</Text>
@@ -83,7 +152,9 @@ export default function HomeScreen() {
     weeklyGoal: number,
     simsThisWeek: number,
     streak: number,
-    targetScore: number
+    targetScore: number,
+    xp?: number,
+    level?: number
   }>({
     lastScore: null,
     avgScore: 0,
@@ -91,8 +162,10 @@ export default function HomeScreen() {
     diff: 0,
     weeklyGoal: 5,
     simsThisWeek: 0,
-    streak: 3, // Dummy for now
-    targetScore: 400
+    streak: 0,
+    targetScore: 400,
+    xp: 0,
+    level: 1
   });
   const [dashboardData, setDashboardData] = useState<any>(null);
   const [diagnosticStatus, setDiagnosticStatus] = useState<any>(null);
@@ -143,15 +216,24 @@ export default function HomeScreen() {
           new Date(a.started_at) >= startOfWeek && a.status === 'completed'
         ).length;
 
+        const userData = dashboardData?.user;
+
         const newStats = {
           lastScore: last ? Math.round((last / 100) * 500) : null,
           avgScore: Math.round((avg / 100) * 500),
           totalAttempts: attempts.length,
           diff: diff,
-          weeklyGoal: (user as any)?.weekly_goal || 5,
+          weeklyGoal: (userData as any)?.weekly_goal ?? (user as any)?.weekly_goal ?? 5,
           simsThisWeek: simsThisWeek,
-          streak: 3,
-          targetScore: (user as any)?.target_score || 400
+
+          // 🔥 FIX REAL: streak desde backend (antes hardcodeado en 3)
+          streak: (userData as any)?.streak_count ?? 0,
+
+          targetScore: (userData as any)?.target_score ?? (user as any)?.target_score ?? 400,
+
+          // 🆕 XP y nivel (no rompe UI existente)
+          xp: (userData as any)?.xp ?? 0,
+          level: (userData as any)?.level ?? 1
         };
 
         setStats(newStats);
@@ -391,175 +473,29 @@ export default function HomeScreen() {
           </TouchableOpacity>
         )}
         {/* Mascota Evolutiva */}
-<PetMascot streak={stats.streak} />
-        {/* Unified Hero Card (4.8 Optimization) */}
-        <View style={styles.heroContainer}>
-          <LinearGradient colors={Gradients.primary as any} style={styles.heroGradient}>
-            <View style={styles.heroHeader}>
-              <View style={styles.heroTextContainer}>
-                <Text style={styles.heroGreeting}>¡Hola, {user?.first_name || 'Invitado'}!</Text>
-                <Text style={styles.heroSub}>
-                  {stats.totalAttempts === 0 ? '¿Listo para tu primer simulacro?' : 'Tu progreso va por buen camino.'}
-                </Text>
-              </View>
-              <TouchableOpacity style={styles.heroAvatar} onPress={() => router.push('/profile')}>
-                <Ionicons name="person-circle" size={44} color="rgba(255,255,255,0.3)" />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.heroStatsRow}>
-              <View style={styles.heroStatItem}>
-                <Text style={styles.heroStatValue}>{stats.lastScore || '--'}</Text>
-                <Text style={styles.heroStatLabel}>Último Score</Text>
-                {stats.diff !== 0 && (
-                  <View style={[styles.heroDiffBadge, { backgroundColor: stats.diff && stats.diff > 0 ? 'rgba(76, 175, 80, 0.2)' : 'rgba(244, 67, 54, 0.2)' }]}>
-                    <Text style={styles.heroDiffText}>
-                      {stats.diff && stats.diff > 0 ? `+${stats.diff}` : stats.diff}
-                    </Text>
-                  </View>
-                )}
-              </View>
-
-              <View style={styles.heroStatDivider} />
-
-              <View style={styles.heroStatItem}>
-                <Text style={styles.heroStatValue}>{stats.avgScore}</Text>
-                <Text style={styles.heroStatLabel}>Promedio</Text>
-              </View>
-
-              <View style={styles.heroStatDivider} />
-
-              <View style={styles.heroStatItem}>
-                <Text style={styles.heroStatValue}>{Math.round((stats.avgScore / 500) * 100)}%</Text>
-                <Text style={styles.heroStatLabel}>Precisión</Text>
-              </View>
-            </View>
-          </LinearGradient>
-        </View>
+        <PetMascot 
+          streak={stats.streak} 
+          level={stats.level ?? 1}
+          xp={stats.xp ?? 0}
+        />
+        {/* Unified Hero Card (Extracted Component) */}
+        <HeroCard 
+          user={user} 
+          stats={stats} 
+          onProfilePress={() => router.push('/profile')} 
+        />
 
         {/* Mi Ruta ICFES (Sprint 5.5) - RETORNO AL PROGRESO GLOBAL */}
-        {planData ? (
-          <View style={styles.sectionContainer}>
-            <View style={styles.planCardPremium}>
-              <View style={styles.planHeaderRow}>
-                <Text style={styles.metaTitle}>Mi Ruta ICFES</Text>
-                <Text style={styles.dayCounterText}>Día {planData.plan.current_day} de 60</Text>
-              </View>
-
-              <View style={styles.progressWrapper}>
-                <View style={styles.progressBarPremiumBg}>
-                  <LinearGradient
-                    colors={['#2196F3', '#64B5F6'] as any}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={[
-                      styles.progressBarPremiumFill,
-                      { width: `${(planData.plan.current_day / 60) * 100}%` as any }
-                    ]}
-                  />
-                </View>
-                <Text style={styles.metaTaskStatus}>
-                  Llevas el <Text style={styles.boldText}>{Math.round((planData.plan.current_day / 60) * 100)}%</Text> de tu preparación total
-                </Text>
-              </View>
-
-              <TouchableOpacity
-                style={styles.actionBtn}
-                onPress={() => router.push('/ruta')}
-                activeOpacity={0.8}
-              >
-                <LinearGradient colors={Gradients.primary as any} style={styles.actionBtnGradient}>
-                  <Text style={styles.actionBtnText}>Continuar Entrenamiento</Text>
-                  <Ionicons name="chevron-forward" size={18} color={Colors.onPrimary} />
-                </LinearGradient>
-              </TouchableOpacity>
-            </View>
-          </View>
-        ) : (
-          /* Fallback simple */
-          <View style={styles.sectionContainer}>
-            <Text style={styles.sectionTitle}>Metas Semanales</Text>
-            <View style={styles.goalsCard}>
-              {/* ... contenido simplificado ... */}
-              <Text>Configura tu ruta en el perfil para empezar.</Text>
-            </View>
-          </View>
-        )}
+        <PlanProgressCard planData={planData} />
 
         {/* IA Insights Section (4.9) */}
-        {insights.length > 0 && (
-          <View style={styles.sectionContainer}>
-            <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionTitle}>Insights del Tutor IA</Text>
-              <Ionicons name="sparkles" size={18} color={Colors.secondary} />
-            </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.insightsScroll}>
-              {insights.map((insight, index) => (
-                <View key={index} style={[styles.insightCard, { borderLeftColor: insight.type === 'strength' ? Colors.success : insight.type === 'weakness' ? Colors.error : Colors.primary }]}>
-                  <View style={styles.insightHeader}>
-                    <Ionicons
-                      name={insight.icon}
-                      size={20}
-                      color={insight.type === 'strength' ? Colors.success : insight.type === 'weakness' ? Colors.error : Colors.primary}
-                    />
-                    <Text style={styles.insightTitle}>{insight.title}</Text>
-                  </View>
-                  <Text style={styles.insightDesc}>{insight.desc}</Text>
-                </View>
-              ))}
-            </ScrollView>
-          </View>
-        )}
+        <InsightsList insights={insights} />
 
         {/* Recommended Section */}
-        {recommendedQuiz && (
-          <View style={styles.sectionContainer}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Recomendado para ti</Text>
-            </View>
-            <TouchableOpacity
-              style={styles.recommendedCard}
-              activeOpacity={0.9}
-              onPress={() => router.push({ pathname: '/quiz/[id]', params: { id: recommendedQuiz.quiz_id } })}
-            >
-              <View style={styles.recIconContainer}>
-                <Ionicons name="rocket" size={32} color={Colors.secondary} />
-              </View>
-              <View style={styles.recInfo}>
-                <Text style={styles.recTitle}>{recommendedQuiz.title}</Text>
-                <Text style={styles.recDesc}>Basado en tu última actividad</Text>
-                <View style={styles.recMeta}>
-                  <Ionicons name="time-outline" size={14} color={Colors.textSecondary} />
-                  <Text style={styles.recMetaText}>{Math.round(recommendedQuiz.duration_seconds / 60)} min</Text>
-                </View>
-              </View>
-              <View style={styles.recArrow}>
-                <Ionicons name="play" size={24} color={Colors.primary} />
-              </View>
-            </TouchableOpacity>
-          </View>
-        )}
+        <RecommendedQuizCard quiz={recommendedQuiz} />
 
         {/* Quick Actions */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Acciones Rápidas</Text>
-        </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.actionsScroll} contentContainerStyle={styles.actionsContainer}>
-          <TouchableOpacity style={[styles.actionCard, { backgroundColor: Colors.primary }]} onPress={() => router.push('/quizzes')}>
-            <Ionicons name="flash" size={24} color={Colors.onPrimary} />
-            <Text style={styles.actionTitlePrimary}>Nuevo Simulacro</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.actionCard} onPress={() => router.push('/analytics')}>
-            <Ionicons name="analytics-outline" size={24} color={Colors.primary} />
-            <Text style={styles.actionTitle}>Analíticas</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.actionCard} onPress={() => router.push('/profile')}>
-            <Ionicons name="settings-outline" size={24} color={Colors.primary} />
-            <Text style={styles.actionTitle}>Mi Perfil</Text>
-          </TouchableOpacity>
-        </ScrollView>
+        <QuickActions />
 
         <View style={{ height: Spacing.xl }} />
       </ScrollView>
@@ -649,25 +585,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: Typography.base * 1.3,
   },
-  heroGradient: {
-    padding: Spacing.xl,
-  },
-  heroHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: Spacing.xl,
-  },
-  heroTextContainer: {
-    flex: 1,
-    marginRight: Spacing.md,
-  },
-  heroGreeting: {
-    fontSize: Typography.xxl,
-    fontWeight: Typography.bold,
-    color: Colors.onPrimary,
-    marginBottom: Spacing.xs,
-  },
   diagnosticBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -693,68 +610,6 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     opacity: 0.9,
     fontSize: Typography.xs,
-  },
-  heroContainer: {
-    marginHorizontal: Spacing.lg,
-    borderRadius: Radius.xl,
-    overflow: 'hidden',
-    marginBottom: Spacing.xl,
-    ...Shadows.lg,
-    elevation: 8,
-  },
-  heroSub: {
-    fontSize: Typography.sm,
-    color: Colors.onPrimary,
-    opacity: 0.85,
-    lineHeight: Typography.base * 1.25,
-  },
-  heroAvatar: {
-    marginTop: Spacing.xs,
-  },
-  heroStatsRow: {
-    flexDirection: 'row',
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderRadius: Radius.lg,
-    paddingVertical: Spacing.md,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
-  },
-  heroStatItem: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heroStatValue: {
-    fontSize: Typography.lg,
-    fontWeight: Typography.bold,
-    color: Colors.onPrimary,
-  },
-  heroStatLabel: {
-    fontSize: Typography.caption,
-    color: Colors.onPrimary,
-    opacity: 0.7,
-    textTransform: 'uppercase',
-    marginTop: 2,
-    letterSpacing: 0.5,
-  },
-  heroStatDivider: {
-    width: 1,
-    height: 24,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-  },
-  heroDiffBadge: {
-    position: 'absolute',
-    top: -Spacing.sm,
-    right: '10%',
-    paddingHorizontal: Spacing.base,
-    paddingVertical: 2,
-    borderRadius: Radius.full,
-  },
-  heroDiffText: {
-    fontSize: Typography.xs - 2,
-    fontWeight: Typography.bold,
-    color: Colors.onPrimary,
   },
   sectionContainer: {
     marginBottom: Spacing.xl,
@@ -813,18 +668,6 @@ const styles = StyleSheet.create({
     fontSize: Typography.sm,
     fontWeight: Typography.bold,
     color: '#E65100',
-  },
-  mainProgressBarBg: {
-    height: 12,
-    backgroundColor: Colors.outlineVariant,
-    borderRadius: Radius.full,
-    marginBottom: Spacing.md,
-    overflow: 'hidden',
-  },
-  mainProgressBarFill: {
-    height: '100%',
-    backgroundColor: Colors.primary,
-    borderRadius: Radius.full,
   },
   targetRow: {
     flexDirection: 'row',
@@ -886,18 +729,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: Spacing.xl,
   },
-  progressBarPremiumBg: {
-    width: '100%',
-    height: 10,
-    backgroundColor: '#F0F0F0',
-    borderRadius: 5,
-    overflow: 'hidden',
-    marginBottom: Spacing.md,
-  },
-  progressBarPremiumFill: {
-    height: '100%',
-    borderRadius: 5,
-  },
   metaTaskStatus: {
     fontSize: 14,
     color: Colors.textSecondary,
@@ -925,7 +756,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 15,
   },
-  planCard: {
+  planProgressCard: {
     backgroundColor: Colors.surface,
     borderRadius: Radius.xl,
     padding: Spacing.lg,
@@ -1029,119 +860,5 @@ const styles = StyleSheet.create({
   subjectDesc: {
     fontSize: Typography.xs,
     color: Colors.textSecondary,
-  },
-  sectionTitle: {
-    fontSize: Typography.lg,
-    fontWeight: Typography.bold,
-    color: Colors.primary,
-  },
-  recommendedCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.lg,
-    padding: Spacing.md,
-    borderWidth: 1,
-    borderColor: Colors.outlineVariant,
-    ...Shadows.sm,
-  },
-  recIconContainer: {
-    width: 60,
-    height: 60,
-    borderRadius: Radius.md,
-    backgroundColor: Colors.primary + '10',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: Spacing.md,
-  },
-  recInfo: {
-    flex: 1,
-  },
-  recTitle: {
-    fontSize: Typography.base,
-    fontWeight: 'bold',
-    color: Colors.textPrimary,
-    marginBottom: 2,
-  },
-  recDesc: {
-    fontSize: 10,
-    color: Colors.textSecondary,
-    marginBottom: 6,
-  },
-  recMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  recMetaText: {
-    fontSize: 10,
-    color: Colors.textSecondary,
-  },
-  recArrow: {
-    padding: Spacing.sm,
-  },
-  actionsScroll: {
-    marginHorizontal: -Spacing.lg,
-    marginBottom: Spacing.xl,
-  },
-  actionsContainer: {
-    paddingHorizontal: Spacing.lg,
-    gap: Spacing.md,
-  },
-  actionCard: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.outlineVariant,
-    borderRadius: Radius.lg,
-    padding: Spacing.md,
-    width: 140,
-    height: 100,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 8,
-    ...Shadows.sm,
-  },
-  actionTitle: {
-    fontSize: Typography.sm,
-    fontWeight: 'bold',
-    color: Colors.textPrimary,
-    textAlign: 'center',
-  },
-  actionTitlePrimary: {
-    fontSize: Typography.sm,
-    fontWeight: 'bold',
-    color: Colors.onPrimary,
-    textAlign: 'center',
-  },
-  // Styles for 4.9 - Insights Automáticos
-  insightsScroll: {
-    paddingRight: Spacing.lg,
-    gap: Spacing.md,
-    paddingBottom: Spacing.sm,
-  },
-  insightCard: {
-    backgroundColor: Colors.surface,
-    width: 240,
-    padding: Spacing.md,
-    borderRadius: Radius.lg,
-    borderLeftWidth: 4,
-    ...Shadows.sm,
-  },
-  insightHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 6,
-  },
-  insightTitle: {
-    fontSize: Typography.sm,
-    fontWeight: Typography.bold,
-    color: Colors.textPrimary,
-    flex: 1,
-  },
-  insightDesc: {
-    fontSize: Typography.xs,
-    color: Colors.textSecondary,
-    lineHeight: Typography.sm * 1.3,
   },
 });

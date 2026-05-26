@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors, Typography, Spacing, Radius, Shadows } from '../../constants/theme';
 import { diagnosticService } from '../../services/diagnostic.service';
+import { ProgressBar } from '../../components/ui/ProgressBar';
 
 const ALL_SUBJECTS = [
   { id: 'Matemáticas', label: 'Matemáticas', icon: 'calculator', color: '#FFC107' },
@@ -93,9 +94,7 @@ export default function DiagnosticScreen() {
               <Text style={styles.progressLabel}>Progreso general</Text>
               <Text style={styles.progressValue}>{doneCount} de {ALL_SUBJECTS.length}</Text>
             </View>
-            <View style={styles.progressBarBg}>
-              <View style={[styles.progressBarFill, { width: `${progress}%` as any }]} />
-            </View>
+            <ProgressBar progress={doneCount / ALL_SUBJECTS.length} height={8} />
           </View>
         </View>
 
@@ -172,8 +171,6 @@ const styles = StyleSheet.create({
   progressHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.sm },
   progressLabel: { fontSize: Typography.sm, fontWeight: Typography.semibold, color: Colors.textPrimary },
   progressValue: { fontSize: Typography.sm, fontWeight: Typography.bold, color: Colors.primary },
-  progressBarBg: { height: 8, backgroundColor: Colors.outlineVariant, borderRadius: Radius.full, overflow: 'hidden' },
-  progressBarFill: { height: '100%', backgroundColor: Colors.primary, borderRadius: Radius.full },
   subjectsList: { gap: Spacing.md },
   subjectCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.surface, padding: Spacing.md, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.outlineVariant, ...Shadows.sm },
   subjectCardDone: { backgroundColor: Colors.surfaceDim, opacity: 0.8 },

@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { quizService, Question } from '../../services/quiz.service';
 import { useAuthStore } from '../../store/auth.store';
 import { useToast } from '../../context/ToastContext';
+import { ProgressBar } from '../../components/ui/ProgressBar';
 
 export default function QuizSessionScreen() {
   const { id: quizId, isDiagnostic, mode, duration, subjects, title, taskId, subjectName } = useLocalSearchParams();
@@ -179,9 +180,7 @@ export default function QuizSessionScreen() {
         
         <View style={styles.progressContainer}>
           <Text style={styles.progressText}>Pregunta {currentIdx + 1} de {questions.length}</Text>
-          <View style={styles.progressBarBg}>
-            <View style={[styles.progressBarFill, { width: `${progress}%` }]} />
-          </View>
+          <ProgressBar progress={progress / 100} height={8} />
         </View>
 
         <View style={styles.timerContainer}>
@@ -297,18 +296,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: Colors.textSecondary,
     marginBottom: 4,
-  },
-  progressBarBg: {
-    height: 8,
-    width: '100%',
-    backgroundColor: Colors.outlineVariant,
-    borderRadius: Radius.full,
-    overflow: 'hidden',
-  },
-  progressBarFill: {
-    height: '100%',
-    backgroundColor: Colors.primary,
-    borderRadius: Radius.full,
   },
   timerContainer: {
     flexDirection: 'row',

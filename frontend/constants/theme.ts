@@ -12,7 +12,7 @@ export const Colors = {
 
   // Bordes
   outline: '#737780',
-  outlineVariant: '#c3c6d1',
+  outlineVariant: '#E5E7EB', // Subtly lighter border for premium feel
   border: '#d1d5db',
   borderFocus: '#003366',
 
@@ -41,8 +41,11 @@ export const Colors = {
   // Skeleton
   skeletonBase: '#e5e7eb',
 
-  // Overlays
+  // Overlays & Glassmorphism
   overlay: 'rgba(26, 28, 30, 0.5)',
+  glass: 'rgba(255, 255, 255, 0.85)',
+  glassDark: 'rgba(0, 51, 102, 0.8)',
+  glassBorder: 'rgba(255, 255, 255, 0.4)',
 } as const;
 
 export const Typography = {
@@ -90,31 +93,31 @@ export const Radius = {
 
 export const Shadows = {
   sm: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.18,
-    shadowRadius: 1.0,
-    elevation: 1,
+    shadowColor: '#001b3c', // Usando un azul oscuro para sombras más elegantes
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
   md: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.23,
-    shadowRadius: 2.62,
+    shadowColor: '#001b3c',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
     elevation: 4,
   },
   lg: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.30,
-    shadowRadius: 4.65,
+    shadowColor: '#001b3c',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.1,
+    shadowRadius: 24,
     elevation: 8,
   },
   xl: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 7.5,
+    shadowColor: '#001b3c',
+    shadowOffset: { width: 0, height: 20 },
+    shadowOpacity: 0.12,
+    shadowRadius: 32,
     elevation: 12,
   },
 } as const;

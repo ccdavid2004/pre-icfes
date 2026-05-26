@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors, Typography, Spacing, Radius, Shadows, Gradients } from '../../constants/theme';
 import { diagnosticService } from '../../services/diagnostic.service';
 import { LinearGradient } from 'expo-linear-gradient';
+import { ProgressBar } from '../../components/ui/ProgressBar';
 
 export default function DiagnosticResultsScreen() {
   const router = useRouter();
@@ -112,9 +113,9 @@ export default function DiagnosticResultsScreen() {
                 <Text style={styles.subjectMeta}>{subj.score} pts • {subj.time_per_question}s / preg</Text>
               </View>
               <View style={styles.subjectProgress}>
-                <View style={styles.barBg}>
-                  <View style={[styles.barFill, { width: `${subj.precision}%`, backgroundColor: subj.precision > 70 ? Colors.success : subj.precision > 50 ? Colors.secondary : Colors.error }]} />
-                </View>
+              <View style={{ flex: 1 }}>
+                <ProgressBar progress={subj.precision / 100} height={6} color={subj.precision > 70 ? Colors.success : subj.precision > 50 ? Colors.secondary : Colors.error} />
+              </View>
                 <Text style={styles.barPerc}>{subj.precision}%</Text>
               </View>
             </View>
@@ -160,8 +161,6 @@ const styles = StyleSheet.create({
   subjectName: { fontSize: Typography.sm, fontWeight: 'bold', color: Colors.textPrimary },
   subjectMeta: { fontSize: 10, color: Colors.textSecondary },
   subjectProgress: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  barBg: { flex: 1, height: 6, backgroundColor: Colors.outlineVariant, borderRadius: 3, overflow: 'hidden' },
-  barFill: { height: '100%', borderRadius: 3 },
   barPerc: { fontSize: 10, fontWeight: 'bold', color: Colors.textPrimary, width: 30 },
   actionBtn: { backgroundColor: Colors.primary, paddingVertical: Spacing.md, borderRadius: Radius.full, alignItems: 'center', marginTop: Spacing.md, marginBottom: 40 },
   actionBtnText: { color: Colors.onPrimary, fontSize: Typography.base, fontWeight: 'bold' },

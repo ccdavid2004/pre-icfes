@@ -7,7 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { quizService } from '../../services/quiz.service';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useToast } from '../../context/ToastContext';
-import { Confetti } from '../../components/Confetti';
+import { Confetti } from '../../components/ui/Confetti';
+import { ProgressBar } from '../../components/ui/ProgressBar';
 
 export default function QuizResultsScreen() {
   const { attemptId, isDiagnostic, subjectName, taskId } = useLocalSearchParams();
@@ -325,8 +326,8 @@ function SubjectResult({ name, correct, total, color, icon }: any) {
         <View style={{ flex: 1 }}>
           <Text style={styles.subjectName}>{name}</Text>
           <View style={styles.progressBarWrapper}>
-            <View style={styles.progressBarBg}>
-              <View style={[styles.progressBarFill, { width: `${percentage}%`, backgroundColor: color }]} />
+            <View style={{ flex: 1 }}>
+              <ProgressBar progress={percentage / 100} height={8} color={color} />
             </View>
             <Text style={styles.progressLabel}>{Math.round(percentage)}%</Text>
           </View>
@@ -502,17 +503,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-  },
-  progressBarBg: {
-    flex: 1,
-    height: 8,
-    backgroundColor: Colors.outlineVariant,
-    borderRadius: Radius.full,
-    overflow: 'hidden',
-  },
-  progressBarFill: {
-    height: '100%',
-    borderRadius: Radius.full,
   },
   progressLabel: {
     fontSize: 12,
