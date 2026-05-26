@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenContainer } from '../../components/ui/ScreenContainer';
 import { Colors, Typography, Spacing, Radius, Shadows } from '../../constants/theme';
 import { diagnosticService } from '../../services/diagnostic.service';
 import { ProgressBar } from '../../components/ui/ProgressBar';
@@ -72,7 +73,7 @@ export default function DiagnosticScreen() {
   const progress = (doneCount / ALL_SUBJECTS.length) * 100;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <ScreenContainer style={styles.container} edges={['top','left','right']} backgroundColor={Colors.background}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.replace('/(tabs)')} style={styles.backBtn}>
           <Ionicons name="close" size={24} color={Colors.textPrimary} />
@@ -152,7 +153,7 @@ export default function DiagnosticScreen() {
           </View>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </ScreenContainer>
   );
 }
 

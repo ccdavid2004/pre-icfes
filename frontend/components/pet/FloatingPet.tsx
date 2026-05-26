@@ -8,9 +8,9 @@ import {
   Dimensions,
   Easing
 } from 'react-native';
-import { Colors, Shadows } from '../constants/theme';
+import { Colors, Shadows } from '../../constants/theme';
 import { router } from 'expo-router';
-import { usePlanStore } from '../store/plan.store';
+import { usePlanStore } from '../../store/plan.store';
 
 const { width, height } = Dimensions.get('window');
 

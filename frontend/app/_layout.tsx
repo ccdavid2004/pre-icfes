@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useAuthStore } from '../store/auth.store';
 import { View, ActivityIndicator } from 'react-native';
 import { Colors } from '../constants/theme';
-import { FloatingPet } from '../components/FloatingPet';
+import { FloatingPet } from '../components/pet/FloatingPet';
 
 export default function RootLayout() {
   const { initialize, isLoading } = useAuthStore();

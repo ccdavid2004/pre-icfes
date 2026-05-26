@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Colors, Typography, Spacing, Radius, Shadows } from '../../constants/theme';
 import { Ionicons } from '@expo/vector-icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenContainer } from '../../components/ui/ScreenContainer';
 import { quizService, Question } from '../../services/quiz.service';
 import { useAuthStore } from '../../store/auth.store';
 import { useToast } from '../../context/ToastContext';
@@ -172,12 +172,13 @@ export default function QuizSessionScreen() {
   const progress = questions.length > 0 ? ((currentIdx + 1) / questions.length) * 100 : 0;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <ScreenContainer style={styles.container} scrollable edges={['top','left','right']} backgroundColor={Colors.background}>
+      {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.iconBtn} onPress={() => router.back()}>
           <Ionicons name="close" size={24} color={Colors.textPrimary} />
         </TouchableOpacity>
-        
+
         <View style={styles.progressContainer}>
           <Text style={styles.progressText}>Pregunta {currentIdx + 1} de {questions.length}</Text>
           <ProgressBar progress={progress / 100} height={8} />
@@ -189,47 +190,47 @@ export default function QuizSessionScreen() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-        {currentQuestion && (
-          <>
-            <View style={styles.subjectBadge}>
-              <Text style={styles.subjectText}>{currentQuestion.subject_name}</Text>
+      {/* Contenido de la pregunta */}
+      {currentQuestion && (
+        <>
+          <View style={styles.subjectBadge}>
+            <Text style={styles.subjectText}>{currentQuestion.subject_name}</Text>
+          </View>
+
+          <Text style={styles.questionText}>{currentQuestion.question_text}</Text>
+
+          <View style={styles.optionsContainer}>
+            {currentQuestion.options.map((opt) => {
+              const isSelected = selectedOption === opt.option_id;
+              return (
+                <TouchableOpacity
+                  key={opt.option_id}
+                  style={[styles.optionCard, isSelected && styles.optionCardSelected]}
+                  onPress={() => handleSelect(opt.option_id)}
+                  activeOpacity={0.8}
+                >
+                  <View style={[styles.optionLetterBox, isSelected && styles.optionLetterBoxSelected]}>
+                    <Text style={[styles.optionLetter, isSelected && styles.optionLetterSelected]}>{opt.option_label}</Text>
+                  </View>
+                  <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>{opt.option_text}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          <View style={styles.tipCard}>
+            <View style={styles.tipHeader}>
+              <Ionicons name="bulb" size={20} color={Colors.secondary} />
+              <Text style={styles.tipTitle}>Tip de Estudio</Text>
             </View>
+            <Text style={styles.tipText}>
+              Identifica el contexto global del texto antes de elegir una opción. La coherencia local es clave en {currentQuestion.subject_name}.
+            </Text>
+          </View>
+        </>
+      )}
 
-            <Text style={styles.questionText}>{currentQuestion.question_text}</Text>
-
-            <View style={styles.optionsContainer}>
-              {currentQuestion.options.map((opt) => {
-                const isSelected = selectedOption === opt.option_id;
-                return (
-                  <TouchableOpacity
-                    key={opt.option_id}
-                    style={[styles.optionCard, isSelected && styles.optionCardSelected]}
-                    onPress={() => handleSelect(opt.option_id)}
-                    activeOpacity={0.8}
-                  >
-                    <View style={[styles.optionLetterBox, isSelected && styles.optionLetterBoxSelected]}>
-                      <Text style={[styles.optionLetter, isSelected && styles.optionLetterSelected]}>{opt.option_label}</Text>
-                    </View>
-                    <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>{opt.option_text}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-
-            <View style={styles.tipCard}>
-              <View style={styles.tipHeader}>
-                <Ionicons name="bulb" size={20} color={Colors.secondary} />
-                <Text style={styles.tipTitle}>Tip de Estudio</Text>
-              </View>
-              <Text style={styles.tipText}>
-                Identifica el contexto global del texto antes de elegir una opción. La coherencia local es clave en {currentQuestion.subject_name}.
-              </Text>
-            </View>
-          </>
-        )}
-      </ScrollView>
-
+      {/* Footer de navegación */}
       <View style={styles.footer}>
         <TouchableOpacity 
           style={[styles.navBtn, currentIdx === 0 && styles.navBtnDisabled]} 
@@ -253,7 +254,7 @@ export default function QuizSessionScreen() {
           )}
         </TouchableOpacity>
       </View>
-    </SafeAreaView>
+    </ScreenContainer>
   );
 }
 
@@ -268,10 +269,6 @@ const styles = StyleSheet.create({
     marginTop: 16,
     color: Colors.textSecondary,
     fontSize: Typography.base,
-  },
-  safeArea: {
-    flex: 1,
-    backgroundColor: Colors.background,
   },
   header: {
     flexDirection: 'row',

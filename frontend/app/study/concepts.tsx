@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Colors, Typography, Spacing, Radius, Shadows, Gradients } from '../../constants/theme';
-import { ScreenContainer } from '../../components/common/ScreenContainer';
+import { ScreenContainer } from '../../components/ui/ScreenContainer';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { quizService } from '../../services/quiz.service';

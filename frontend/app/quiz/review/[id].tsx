@@ -4,9 +4,9 @@ import { Colors, Typography, Spacing, Radius, Shadows, Gradients } from '../../.
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, router } from 'expo-router';
 import { quizService } from '../../../services/quiz.service';
-import { ScreenContainer } from '../../../components/common/ScreenContainer';
+import { ScreenContainer } from '../../../components/ui/ScreenContainer';
 import { LinearGradient } from 'expo-linear-gradient';
-import { EmptyState } from '../../../components/EmptyState';
+import { EmptyState } from '../../../components/ui/EmptyState';
 
 export default function QuizReviewScreen() {
   const { id } = useLocalSearchParams();
