@@ -5,6 +5,12 @@ const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET;
 const ACCESS_EXPIRES  = process.env.JWT_ACCESS_EXPIRES  || '1h';
 const REFRESH_EXPIRES = process.env.JWT_REFRESH_EXPIRES || '30d';
 
+if (!ACCESS_SECRET || !REFRESH_SECRET) {
+  throw new Error(
+    'Faltan los secretos JWT en el entorno. Define JWT_ACCESS_SECRET y JWT_REFRESH_SECRET.'
+  );
+}
+
 /**
  * Genera un Access Token JWT de corta duración.
  * Payload: user_id, email, role_id

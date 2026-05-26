@@ -5,17 +5,30 @@ const routes = require('./routes/index');
 const app = express();
 
 // ─── CORS ─────────────────────────────────────────────────────────────────────
-const allowedOrigins = (process.env.ALLOWED_ORIGINS || '').split(',').map((o) => o.trim());
+const allowedOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
+  : [];
 
 app.use(
   cors({
     origin: (origin, callback) => {
       // Permitir requests sin origin (Postman, apps nativas)
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error(`CORS: Origin ${origin} no permitido.`));
+      if (!origin) {
+        return callback(null, true);
       }
+
+      if (allowedOrigins.length === 0) {
+        if (process.env.NODE_ENV === 'development') {
+          return callback(null, true);
+        }
+        return callback(new Error('CORS: No hay orígenes permitidos configurados. Define ALLOWED_ORIGINS.'));
+      }
+
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      callback(new Error(`CORS: Origin ${origin} no permitido.`));
     },
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],

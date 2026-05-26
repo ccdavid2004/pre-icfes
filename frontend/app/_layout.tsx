@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useAuthStore } from '../store/auth.store';
 import { View, ActivityIndicator } from 'react-native';
 import { Colors } from '../constants/theme';
+import { FloatingPet } from '../components/FloatingPet';
 
 export default function RootLayout() {
   const { initialize, isLoading } = useAuthStore();
@@ -13,11 +14,23 @@ export default function RootLayout() {
 
   if (isLoading) {
     return (
-      <View style={{ flex: 1, backgroundColor: Colors.background, justifyContent: 'center', alignItems: 'center' }}>
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: Colors.background,
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
         <ActivityIndicator size="large" color={Colors.primary} />
       </View>
     );
   }
 
-  return <Slot />;
+  return (
+    <>
+      <Slot />
+      <FloatingPet />
+    </>
+  );
 }

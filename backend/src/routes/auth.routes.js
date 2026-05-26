@@ -97,14 +97,28 @@ router.post(
  * @desc    SSO con Google — recibe el ID Token del cliente Expo
  * @access  Público
  */
-router.post('/google', authController.googleAuth);
+router.post(
+  '/google',
+  [
+    body('idToken').notEmpty().withMessage('El idToken de Google es requerido.'),
+    validate,
+  ],
+  authController.googleAuth
+);
 
 /**
  * @route   POST /api/auth/apple
  * @desc    SSO con Apple — recibe el identity token del cliente Expo
  * @access  Público
  */
-router.post('/apple', authController.appleAuth);
+router.post(
+  '/apple',
+  [
+    body('identityToken').notEmpty().withMessage('El identityToken de Apple es requerido.'),
+    validate,
+  ],
+  authController.appleAuth
+);
 
 // ─── Rutas protegidas ────────────────────────────────────────────────────────
 

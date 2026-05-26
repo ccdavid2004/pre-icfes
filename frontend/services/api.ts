@@ -1,18 +1,18 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import * as SecureStore from '../utils/storage';
+import Constants from 'expo-constants';
 
-// ─── Constantes de SecureStore ────────────────────────────────────────────────
+// ─── Constantes de SecureStore ────────────────────────────────────────────────────────
 export const STORAGE_KEYS = {
   ACCESS_TOKEN:  'icfes_access_token',
   REFRESH_TOKEN: 'icfes_refresh_token',
   USER:          'icfes_user',
 } as const;
 
-// ─── API Base URL ─────────────────────────────────────────────────────────────
-// En desarrollo apunta al backend local. En producción cambiar por la URL real.
-const BASE_URL = __DEV__
-  ? 'http://localhost:3000/api'
-  : 'https://api.icfesprep.app/api';
+const DEFAULT_BASE_URL = 'http://localhost:3001/api';
+const envApiUrl = (process.env.EXPO_PUBLIC_API_URL || '').trim();
+const manifestApiUrl = (Constants.expoConfig?.extra as any)?.EXPO_PUBLIC_API_URL || '';
+const BASE_URL = envApiUrl || manifestApiUrl || DEFAULT_BASE_URL;
 
 // ─── Instancia de Axios ───────────────────────────────────────────────────────
 const api = axios.create({
@@ -20,6 +20,8 @@ const api = axios.create({
   timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
 });
+
+console.log('[API] baseURL:', BASE_URL);
 
 // ─── Interceptor de Request: Inyectar Access Token ───────────────────────────
 api.interceptors.request.use(
@@ -72,7 +74,13 @@ api.interceptors.response.use(
 
       try {
         const refreshToken = await SecureStore.getItemAsync(STORAGE_KEYS.REFRESH_TOKEN);
-        if (!refreshToken) throw new Error('No refresh token');
+        if (!refreshToken) {
+          await SecureStore.deleteItemAsync(STORAGE_KEYS.ACCESS_TOKEN);
+          await SecureStore.deleteItemAsync(STORAGE_KEYS.REFRESH_TOKEN);
+          await SecureStore.deleteItemAsync(STORAGE_KEYS.USER);
+          processQueue(error, null);
+          return Promise.reject(error);
+        }
 
         const { data } = await axios.post(`${BASE_URL}/auth/refresh`, { refreshToken });
         const newAccessToken = data.data.accessToken;
@@ -83,7 +91,7 @@ api.interceptors.response.use(
         return api(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
-        // Limpiar tokens y redirigir al login
+        // Borramos tokens para romper el loop, requiriendo nuevo login
         await SecureStore.deleteItemAsync(STORAGE_KEYS.ACCESS_TOKEN);
         await SecureStore.deleteItemAsync(STORAGE_KEYS.REFRESH_TOKEN);
         await SecureStore.deleteItemAsync(STORAGE_KEYS.USER);

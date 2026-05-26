@@ -93,10 +93,8 @@ export const useAuthStore = create<AuthState>((set) => ({
       await persistSession(user, accessToken, refreshToken);
       set({ user, accessToken, isAuthenticated: true });
     } catch (err) {
-      console.warn('API Register falló, usando mock para probar UI:', err);
-      const mockUser = { user_id: '1', first_name: data.firstName || 'Usuario', last_name: data.lastName || 'Prueba', email: data.email || 'test@test.com', role_id: 1, avatar_url: null, grade_level: 11 };
-      await persistSession(mockUser, 'mock_token', 'mock_refresh');
-      set({ user: mockUser, accessToken: 'mock_token', isAuthenticated: true });
+      console.error('Error real en register:', getApiError(err));
+      throw err; // Lanzar el error real para que la UI lo maneje
     }
   },
 
@@ -107,10 +105,8 @@ export const useAuthStore = create<AuthState>((set) => ({
       await persistSession(user, accessToken, refreshToken);
       set({ user, accessToken, isAuthenticated: true });
     } catch (err) {
-      console.warn('API Login falló, usando mock para probar UI:', err);
-      const mockUser = { user_id: '1', first_name: 'Estudiante', last_name: 'Prueba', email: data.email || 'test@test.com', role_id: 1, avatar_url: null, grade_level: 11 };
-      await persistSession(mockUser, 'mock_token', 'mock_refresh');
-      set({ user: mockUser, accessToken: 'mock_token', isAuthenticated: true });
+      console.error('Error real en login:', getApiError(err));
+      throw err; // Lanzar el error real para que la UI lo maneje
     }
   },
 

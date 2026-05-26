@@ -11,7 +11,9 @@
       "resizeMode": "contain",
       "backgroundColor": "#0F0F1A"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.tudominio.icfesprep",
@@ -22,8 +24,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0F0F1A"
       },
-      "package": "com.tudominio.icfesprep",
-      "googleServicesFile": "./google-services.json"
+      "package": "com.tudominio.icfesprep"
     },
     "web": {
       "bundler": "metro",

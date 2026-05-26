@@ -12,8 +12,8 @@ const startServer = async () => {
     client.release();
     console.log('✅ [DB] Conexión a PostgreSQL exitosa.');
 
-    app.listen(PORT, () => {
-      console.log(`🚀 [Server] ICFES Prep Backend corriendo en http://localhost:${PORT}`);
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`🚀 [Server] ICFES Prep Backend corriendo en http://0.0.0.0:${PORT}`);
       console.log(`📋 [Server] Ambiente: ${process.env.NODE_ENV || 'development'}`);
       console.log(`🔗 [Server] Health check: http://localhost:${PORT}/health`);
     });

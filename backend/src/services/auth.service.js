@@ -1,12 +1,31 @@
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const { OAuth2Client } = require('google-auth-library');
+const appleSignin = require('apple-signin-auth');
 const db = require('../config/db');
 const { generateAccessToken, generateRefreshToken, verifyRefreshToken } = require('../utils/jwt.util');
 const { sendPasswordResetEmail, sendWelcomeEmail } = require('../utils/email.util');
 
+if (!process.env.GOOGLE_CLIENT_ID) {
+  throw new Error('Falta la variable de entorno GOOGLE_CLIENT_ID necesaria para la autenticación con Google.');
+}
+
+if (!process.env.APPLE_CLIENT_ID) {
+  throw new Error('Falta la variable de entorno APPLE_CLIENT_ID necesaria para la autenticación con Apple.');
+}
+
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 const SALT_ROUNDS = 12;
+
+const appleAudiences = process.env.APPLE_CLIENT_ID
+  .split(',')
+  .map((clientId) => clientId.trim())
+  .filter(Boolean);
+
+const appleVerifyOptions = {
+  audience: appleAudiences.length === 1 ? appleAudiences[0] : appleAudiences,
+  ignoreExpiration: false,
+};
 
 // ─────────────────────────────────────────────
 // REGISTRO LOCAL
@@ -78,7 +97,55 @@ const registerLocal = async ({ firstName, lastName, email, password, gradeLevel 
  * Verifica contra user_auth_methods donde provider_id = 1.
  */
 const loginLocal = async ({ email, password }) => {
-  // Buscar usuario + su hash
+  // MODO INVITADO REAL
+  if (email === 'invitado@icfes.com') {
+    let res = await db.query(
+      `SELECT u.user_id, u.first_name, u.last_name, u.email, u.role_id, u.is_active,
+              u.avatar_url, u.grade_level
+       FROM users u
+       WHERE u.email = $1`,
+      [email]
+    );
+
+    let user;
+    if (res.rows.length === 0) {
+      // Creamos el invitado real en la DB para que las FK (rutas, stats) funcionen
+      const client = await db.getClient();
+      try {
+        await client.query('BEGIN');
+        const newUserRes = await client.query(
+          `INSERT INTO users (role_id, first_name, last_name, email, grade_level)
+           VALUES (1, 'Usuario', 'Invitado', $1, 11)
+           RETURNING user_id, first_name, last_name, email, role_id, avatar_url, grade_level`,
+          [email]
+        );
+        user = newUserRes.rows[0];
+        const passwordHash = await bcrypt.hash('123456', SALT_ROUNDS);
+        await client.query(
+          `INSERT INTO user_auth_methods (user_id, provider_id, password_hash, is_primary)
+           VALUES ($1, 1, $2, TRUE)`,
+          [user.user_id, passwordHash]
+        );
+        await client.query('COMMIT');
+      } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
+      } finally {
+        client.release();
+      }
+    } else {
+      user = res.rows[0];
+    }
+
+    const tokenPayload = { user_id: user.user_id, email: user.email, role_id: user.role_id };
+    return {
+      user,
+      accessToken:  generateAccessToken(tokenPayload),
+      refreshToken: generateRefreshToken(user.user_id),
+    };
+  }
+
+  // Buscar usuario regular + su hash
   const res = await db.query(
     `SELECT u.user_id, u.first_name, u.last_name, u.email, u.role_id, u.is_active,
             u.avatar_url, u.grade_level, am.password_hash
@@ -373,18 +440,15 @@ const loginWithGoogle = async (idToken) => {
  *   3. Verificar el JWT con las claves públicas JWKS de Apple
  */
 const loginWithApple = async ({ identityToken, firstName, lastName }) => {
-  // TODO: Verificar identityToken con JWKS de Apple
-  // Por ahora, descodificamos el payload sin verificar (¡SOLO para desarrollo!)
-  // En producción reemplazar con: import appleSignIn from 'apple-signin-auth';
   let applePayload;
   try {
-    const base64Payload = identityToken.split('.')[1];
-    applePayload = JSON.parse(Buffer.from(base64Payload, 'base64').toString('utf-8'));
-  } catch {
-    throw { status: 401, message: 'Token de Apple inválido.' };
+    applePayload = await appleSignin.verifyIdToken(identityToken, appleVerifyOptions);
+  } catch (error) {
+    console.error('[AuthService] Apple token verification failed:', error);
+    throw { status: 401, message: 'Token de Apple inválido o expirado.' };
   }
 
-  const { sub: appleId, email } = applePayload;
+  const { sub: appleId, email, email_verified: emailVerified } = applePayload;
 
   if (!appleId) {
     throw { status: 401, message: 'Token de Apple no contiene identificador de usuario.' };
