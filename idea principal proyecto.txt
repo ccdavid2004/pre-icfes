@@ -1,0 +1,162 @@
+🧠 ROADMAP PROFESIONAL APP ICFES (DESDE 0)
+🟦 SPRINT 0 — Definición del producto (BASE ESTRATÉGICA)
+
+Objetivo: Alinear toda la app antes de escribir código.
+
+Tareas:
+Definir visión final:
+App de preparación ICFES con simulacros + progreso + análisis
+Definir módulos principales:
+Home
+Simulacros
+Resultados / análisis
+Progreso
+Perfil
+Mascota (gamificación)
+Definir estructura de usuario:
+Invitado vs registrado
+Definir flujo principal:
+Entrar → practicar → simular → ver resultados → mejorar
+Entregable:
+Documento de arquitectura funcional
+🎨 SPRINT 1 — Design System (OBLIGATORIO PARA PRO)
+
+Objetivo: que TODA la app se vea uniforme.
+
+Tareas:
+Definir paleta de colores (tema único):
+Primario (acción)
+Secundario
+Fondo claro/oscuro
+Estados (correcto, error, advertencia)
+Definir tipografías:
+Título
+Subtítulo
+Texto normal
+Botones
+Definir componentes base:
+Botón primario/secundario
+Card
+Input
+Badge
+Progress bar
+Definir espaciado estándar:
+4, 8, 12, 16, 24, 32
+Entregable:
+/design-system
+Archivo central tipo tema.ts
+🏗️ SPRINT 2 — Arquitectura del proyecto (REORDENACIÓN TOTAL)
+
+Objetivo: estructura limpia, escalable y profesional.
+
+Tareas:
+Separar capas:
+app/ (pantallas)
+components/ (reutilizables)
+modules/ (features: simulacros, progreso, etc.)
+services/ (API)
+store/ (estado global)
+utils/
+Establecer idioma:
+TODO en español (archivos, funciones, carpetas)
+Definir naming rules:
+useSimulacro.ts
+obtenerProgreso.ts
+Eliminar duplicados y pantallas basura
+Entregable:
+Proyecto limpio listo para escalar
+🏠 SPRINT 3 — Home profesional (dashboard principal)
+
+Objetivo: que el home parezca una app real tipo Duolingo/Platzi.
+
+Tareas:
+Header con usuario + nivel
+Tarjetas:
+Progreso general
+Último simulacro
+Recomendación del día
+Botón principal:
+“Hacer simulacro”
+Sección mascota (motivación)
+Diseño 100% con design system
+🧪 SPRINT 4 — Módulo de simulacros (CORE DE LA APP)
+
+Objetivo: funcionalidad principal.
+
+Tareas:
+Lista de simulacros:
+por materia
+por dificultad
+Motor de simulacro:
+preguntas
+opciones
+temporizador
+Sistema de envío:
+responder → finalizar → puntaje
+Guardado de resultados
+📊 SPRINT 5 — Resultados y análisis inteligente
+
+Objetivo: feedback educativo real.
+
+Tareas:
+Pantalla de resultados:
+puntaje total
+aciertos vs errores
+Análisis por materia
+Identificación de debilidades
+Recomendación automática:
+“debes mejorar matemáticas”
+📈 SPRINT 6 — Progreso académico
+
+Objetivo: visualización clara del avance.
+
+Tareas:
+Gráficas de progreso
+Promedio general
+Historial de simulacros
+Evolución por materia
+🐾 SPRINT 7 — Mascota (gamificación)
+
+Objetivo: retención del usuario.
+
+Tareas:
+Mascota evolutiva
+Estados según desempeño
+Reacciones:
+si mejora → feliz
+si baja → motivación
+Recompensas simples
+⚙️ SPRINT 8 — Backend sólido (si hace falta reforzarlo)
+
+Objetivo: estabilidad.
+
+Tareas:
+API de simulacros
+API de progreso
+Usuarios
+Resultados
+Optimización de consultas
+🚀 SPRINT 9 — Pulido profesional (UX FINAL)
+
+Objetivo: que parezca producto comercial.
+
+Tareas:
+Animaciones suaves
+Loading states
+Empty states
+Microinteracciones
+Consistencia visual total
+Optimización móvil
+🧭 ORDEN REAL DE CONSTRUCCIÓN (IMPORTANTE)
+
+Si lo vas a reconstruir bien, el orden correcto es:
+
+Sprint 0 (definición)
+Sprint 1 (design system)
+Sprint 2 (arquitectura)
+Sprint 3 (home)
+Sprint 4 (simulacros)
+Sprint 5 (resultados)
+Sprint 6 (progreso)
+Sprint 7 (mascota)
+Sprint 9 (pulido)

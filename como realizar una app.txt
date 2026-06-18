@@ -1,0 +1,39 @@
+sprint para realizar una app
+
+Sprint 0: Fundamentos y Arquitectura del Proyecto
+Objetivo: Establecer las bases del frontend en el dispositivo y la configuración del backend en la nube.
+
+Configuración del Entorno: Inicialización del proyecto móvil utilizando React Native y Expo.
+
+Enrutamiento y Navegación: Implementación de React Navigation (Stack Navigator) para gestionar las transacciones entre pantallas (flujo de invitados vs. flujo de usuarios con sesión).
+
+Deep Linking: Configuración del esquema icfesapp:// para permitir que enlaces externos (como correos electrónicos) abran pantallas específicas dentro de la aplicación.
+
+Configuración del Backend (Supabase):
+
+Conexión de las variables de entorno (URL y API Keys).
+
+Habilitación del servicio de autenticación (Auth).
+
+Diseño de la base de datos relacional: Creación de la tabla pública usuarios vinculada a los perfiles de autenticación.
+
+Sistema de Diseño (UI/UX): Definición de la paleta de colores, tipografías y espaciados estandarizados (archivos de tema) para mantener coherencia visual.
+
+Sprint 1: Autenticación, Persistencia y Dashboard
+Objetivo: Blindar la seguridad de acceso de los estudiantes y construir la pantalla principal conectada a la base de datos.
+
+Módulo de Registro Seguro:
+
+Formulario validado que utiliza supabase.auth.signUp.
+
+Implementación de lógica transaccional: el sistema crea la credencial segura e inserta simultáneamente el nombre y apellido en la tabla usuarios.
+
+Módulo de Inicio de Sesión: Autenticación de credenciales con manejo de errores (alertas nativas) y redirección automática.
+
+Módulo de Recuperación de Contraseña:
+
+Envío de correos de recuperación (resetPasswordForEmail).
+
+Corrección de bugs de autocompletado en Android mediante la sanitización de datos (.trim()).
+
+Autenticación Persistente: Integración de @react-native-async-storage/async-storage como bóveda local en el celular para mantener el Token de Sesión, evitando que el usuario deba loguearse en cada apertura.
